@@ -9,9 +9,9 @@ import { requestClient } from '#/api/request';
 import { functionsIn } from 'lodash-es';
 
 enum Api {
-  root= '/business/vehicle',
-  vehicleList = '/business/vehicle/list',
-  vehicleExport = '/business/vehicle/export',
+  root= '/iot/vehicle',
+  vehicleList = '/iot/vehicle/list',
+  vehicleExport = '/iot/vehicle/export',
 }
 
 export function vehicleList(params?: PageQuery) {
