@@ -23,14 +23,14 @@ export default defineConfig(async () => {
       ],
       server: {
         allowedHosts: [
-          'z6zuqa3mi0-5666.cnb.run',
+          'ppxsggkxqf-5666.cnb.run',
         ],
         proxy: {
           '/api': {
             changeOrigin: true,
             rewrite: (path) => path.replace(/^\/api/, ''),
             // mock代理目标地址
-            target: 'https://k0iy4dcng0-8080.cnb.run',
+            target: 'https://9u5mv6eoov-8080.cnb.run',
             ws: true,
           },
         },

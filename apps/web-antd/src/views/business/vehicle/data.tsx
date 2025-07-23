@@ -56,3 +56,26 @@ export const columns: VxeGridProps['columns'] = [
     width: 300,
   },
 ];
+
+
+
+export const drawerSchema: FormSchemaGetter = () => [
+  {
+    component: 'Input',
+    dependencies: {
+      show: () => false,
+      triggerFields: [''],
+    },
+    fieldName: 'id',
+    label: 'id',
+  },
+    {
+    component: 'Input',
+    dependencies: {
+      show: () => true,
+      triggerFields: [''],
+    },
+    fieldName: 'vehicleDesc',
+    label: 'vehicleDesc',
+  },
+];

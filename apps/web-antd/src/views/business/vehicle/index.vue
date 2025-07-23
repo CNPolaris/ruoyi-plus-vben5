@@ -3,8 +3,7 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
-
-import { computed } from 'vue';
+import type { PageQuery } from '#/api/common';
 
 import { useAccess } from '@vben/access';
 import { Fallback, Page, useVbenDrawer } from '@vben/common-ui';
@@ -14,7 +13,12 @@ import { Modal, Popconfirm, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 
+import { computed } from 'vue';
+
 import { columns, querySchema } from './data';
+import type { Vehicle } from '#/api/business/vehicle/model';
+import { vehicleList, vehicleRemove } from '#/api/business/vehicle';
+import vehicleDrawer from './vehicle-drawer.vue';
 
 const { hasAccessByCodes, hasAccessByRoles } = useAccess();
 
@@ -50,29 +54,38 @@ const gridOptions: VxeGridProps = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues = {}) => {
-        // return await tenantList({
-        //   pageNum: page.currentPage,
-        //   pageSize: page.pageSize,
-        //   ...formValues,
-        // });
+        return await vehicleList({
+          pageNum: page.currentPage,
+          pageSize: page.pageSize,
+          ...formValues,
+        });
       },
     },
   },
   rowConfig: {
     keyField: 'id',
   },
-  id: 'system-tenant-index',
+  id: 'business-vehicle-index',
 };
+
 const [BasicTable, tableApi] = useVbenVxeGrid({
   formOptions,
   gridOptions,
 });
 
+const [VehicleDrawer, drawerApi] = useVbenDrawer({
+  connectedComponent: vehicleDrawer,
+});
+
 async function handleDelete(row: any) {
-  await tenantRemove([row.id]);
+  await vehicleRemove([row.id]);
   await tableApi.query();
-  // 重新加载租户信息
-  tenantStore.initTenant();
+  // 重新加载
+}
+
+function handleAdd() {
+  // drawerApi.setData({});
+  drawerApi.open();
 }
 
 </script>
@@ -83,7 +96,7 @@ async function handleDelete(row: any) {
         <template #toolbar-tools>
           <Space>
           <a-button
-            v-access:code="['iot:vehicle:export']"
+            v-access:code="['business:vehicle:export']"
             @click="handleDownloadExcel"
           >
             {{ $t('pages.common.export') }}
@@ -92,14 +105,14 @@ async function handleDelete(row: any) {
             :disabled="!vxeCheckboxChecked(tableApi)"
             danger
             type="primary"
-            v-access:code="['iot:vehicle:remove']"
+            v-access:code="['business:vehicle:remove']"
             @click="handleMultiDelete"
           >
             {{ $t('pages.common.delete') }}
           </a-button>
-                    <a-button
+          <a-button
             type="primary"
-            v-access:code="['iot:vehicle:add']"
+            v-access:code="['business:vehicle:add']"
             @click="handleAdd"
           >
             {{ $t('pages.common.add') }}
@@ -109,7 +122,7 @@ async function handleDelete(row: any) {
         <template #action="{ row }">
         <Space v-if="row.id !== 1">
           <ghost-button
-            v-access:code="['iot:vehicle:edit']"
+            v-access:code="['business:vehicle:edit']"
             @click="handleEdit(row)"
           >
             {{ $t('pages.common.edit') }}
@@ -122,7 +135,7 @@ async function handleDelete(row: any) {
           >
             <ghost-button
               danger
-              v-access:code="['iot:vehicle:remove']"
+              v-access:code="['business:vehicle:remove']"
               @click.stop=""
             >
               {{ $t('pages.common.delete') }}
@@ -131,6 +144,7 @@ async function handleDelete(row: any) {
         </Space>
       </template>
       </BasicTable>
+      <VehicleDrawer @reload="tableApi.query()" />
   </Page>
   <Fallback v-else description="您没有租户的访问权限" status="403" />
 
