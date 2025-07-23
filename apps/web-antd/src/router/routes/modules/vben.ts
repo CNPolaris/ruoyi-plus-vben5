@@ -31,16 +31,16 @@ const routes: RouteRecordRaw[] = [
           title: $t('demos.vben.about'),
         },
       },
-      {
-        name: 'VbenDocument',
-        path: '/vben-admin/document',
-        component: IFrameView,
-        meta: {
-          icon: 'lucide:book-open-text|offline',
-          link: VBEN_DOC_URL,
-          title: $t('demos.vben.document'),
-        },
-      },
+      // {
+      //   name: 'VbenDocument',
+      //   path: '/vben-admin/document',
+      //   component: IFrameView,
+      //   meta: {
+      //     icon: 'lucide:book-open-text|offline',
+      //     link: VBEN_DOC_URL,
+      //     title: $t('demos.vben.document'),
+      //   },
+      // },
       {
         name: 'VbenGithub',
         path: '/vben-admin/github',

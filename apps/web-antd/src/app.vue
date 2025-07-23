@@ -30,8 +30,8 @@ const tokenTheme = computed(() => {
     token: tokens,
   };
 });
-
-useUploadTip();
+// 注释启动tips
+// useUploadTip();
 </script>
 
 <template>
