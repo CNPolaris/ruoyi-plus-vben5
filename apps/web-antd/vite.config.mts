@@ -30,7 +30,7 @@ export default defineConfig(async () => {
             changeOrigin: true,
             rewrite: (path) => path.replace(/^\/api/, ''),
             // mock代理目标地址
-            target: 'https://hx7ata76qc-8080.cnb.run',
+            target: 'https://k0iy4dcng0-8080.cnb.run',
             ws: true,
           },
         },

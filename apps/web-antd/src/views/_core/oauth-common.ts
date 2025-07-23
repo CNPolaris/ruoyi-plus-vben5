@@ -96,7 +96,7 @@ export const accountBindList: BindItem[] = [
   {
     avatar: markRaw(SvgWechatIcon),
     description: '绑定wechat账号',
-    source: 'wechat',
+    source: 'wechat_open',
     title: 'Wechat',
   },
 ];
