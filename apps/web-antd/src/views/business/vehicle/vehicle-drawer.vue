@@ -119,7 +119,6 @@ async function handleClosed() {
 }
 </script>
 
-
 <template>
   <BasicDrawer :title="title" class="w-[600px]">
     <BasicForm />

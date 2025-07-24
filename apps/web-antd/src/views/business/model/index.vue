@@ -2,22 +2,21 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { Model } from '#/api/business/model/model';
 import type { PageQuery } from '#/api/common';
+
+import { computed } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { Fallback, Page, useVbenDrawer } from '@vben/common-ui';
 import { getVxePopupContainer } from '@vben/utils';
 
-import { Modal, Popconfirm, Space } from 'ant-design-vue';
+import { Popconfirm, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
-
-import { computed } from 'vue';
+import { modelList } from '#/api/business/model';
 
 import { columns, querySchema } from './data';
-
-import type { Model } from '#/api/business/model/model';
-import { modelList, modelRemove } from '#/api/business/model';
 import modelDrawer from './model-drawer.vue';
 
 const { hasAccessByCodes, hasAccessByRoles } = useAccess();
@@ -82,9 +81,7 @@ function handleAdd() {
   drawerApi.open();
 }
 
-async function handleEdit(row: any) {
-
-}
+async function handleEdit(row: any) {}
 </script>
 
 <template>
@@ -117,7 +114,7 @@ async function handleEdit(row: any) {
         </Space>
       </template>
       <template #action="{ row }">
-                <Space v-if="row.id !== 1">
+        <Space v-if="row.id !== 1">
           <ghost-button
             v-access:code="['iot:model:edit']"
             @click="handleEdit(row)"

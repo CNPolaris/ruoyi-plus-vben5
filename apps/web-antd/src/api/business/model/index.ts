@@ -1,10 +1,8 @@
 import type { Model } from './model';
 
-import type { ID, IDS, PageQuery, PageResult } from '#/api/common';
+import type { IDS, PageQuery, PageResult } from '#/api/common';
 
-import { functionsIn } from 'lodash-es';
-
-import { commonExport, ContentTypeEnum } from '#/api/helper';
+import { commonExport } from '#/api/helper';
 import { requestClient } from '#/api/request';
 
 enum Api {

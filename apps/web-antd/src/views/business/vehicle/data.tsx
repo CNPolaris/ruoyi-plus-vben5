@@ -3,11 +3,8 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { DictEnum } from '@vben/constants';
 import { getPopupContainer } from '@vben/utils';
+
 import { getDictOptions } from '#/utils/dict';
-
-import dayjs from 'dayjs';
-
-import { z } from '#/adapter/form';
 
 export const querySchema: FormSchemaGetter = () => [
   {

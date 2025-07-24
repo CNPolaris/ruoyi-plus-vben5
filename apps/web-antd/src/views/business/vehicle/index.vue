@@ -2,21 +2,19 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { PageQuery } from '#/api/common';
-
-import { useAccess } from '@vben/access';
-import { Fallback, Page, useVbenDrawer } from '@vben/common-ui';
-import { getVxePopupContainer } from '@vben/utils';
-
-import { Modal, Popconfirm, Space } from 'ant-design-vue';
-
-import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 
 import { computed } from 'vue';
 
-import { columns, querySchema } from './data';
-import type { Vehicle } from '#/api/business/vehicle/model';
+import { useAccess } from '@vben/access';
+import { Page, useVbenDrawer } from '@vben/common-ui';
+import { getVxePopupContainer } from '@vben/utils';
+
+import { Popconfirm, Space } from 'ant-design-vue';
+
+import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 import { vehicleList, vehicleRemove } from '#/api/business/vehicle';
+
+import { columns, querySchema } from './data';
 import vehicleDrawer from './vehicle-drawer.vue';
 
 const { hasAccessByCodes, hasAccessByRoles } = useAccess();
