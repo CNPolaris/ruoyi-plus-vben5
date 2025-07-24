@@ -9,9 +9,9 @@ import { requestClient } from '#/api/request';
 import { functionsIn } from 'lodash-es';
 
 enum Api {
-  root= '/iot/vehicle',
-  vehicleList = '/iot/vehicle/list',
+  root = '/iot/vehicle',
   vehicleExport = '/iot/vehicle/export',
+  vehicleList = '/iot/vehicle/list',
 }
 
 export function vehicleList(params?: PageQuery) {
@@ -19,7 +19,7 @@ export function vehicleList(params?: PageQuery) {
 }
 
 export function vehicleAdd(data: Partial<Vehicle>) {
-  return requestClient.postWithMsg<Vehicle>(Api.root, data);
+  return requestClient.postWithMsg<void>(Api.root, data);
 }
 
 export function vehicleRemove(vehicleIds: IDS) {
@@ -27,5 +27,9 @@ export function vehicleRemove(vehicleIds: IDS) {
 }
 
 export function vehicleUpdate(data: Partial<Vehicle>) {
-  return requestClient.putWithMsg<Vehicle>(Api.root, data);
+  return requestClient.putWithMsg<void>(Api.root, data);
+}
+
+export function vehicleInfo(id: ID) {
+  return requestClient.get<Vehicle>(`${Api.root}/${id}`);
 }

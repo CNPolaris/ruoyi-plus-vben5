@@ -1,12 +1,13 @@
 import type { FormSchemaGetter } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { DictEnum } from '@vben/constants';
 import { getPopupContainer } from '@vben/utils';
+import { getDictOptions } from '#/utils/dict';
 
 import dayjs from 'dayjs';
 
 import { z } from '#/adapter/form';
-
 
 export const querySchema: FormSchemaGetter = () => [
   {
@@ -24,7 +25,6 @@ export const querySchema: FormSchemaGetter = () => [
     },
   },
 ];
-
 
 export const columns: VxeGridProps['columns'] = [
   { type: 'checkbox', width: 60 },
@@ -57,8 +57,6 @@ export const columns: VxeGridProps['columns'] = [
   },
 ];
 
-
-
 export const drawerSchema: FormSchemaGetter = () => [
   {
     component: 'Input',
@@ -69,13 +67,49 @@ export const drawerSchema: FormSchemaGetter = () => [
     fieldName: 'id',
     label: 'id',
   },
-    {
-    component: 'Input',
+  {
+    component: 'Select',
+    componentProps: {
+      getPopupContainer,
+      mode: 'single',
+      optionFilterProp: 'label',
+      optionLabelProp: 'label',
+      placeholder: '请先选择型号',
+    },
+    fieldName: 'modelId',
+    label: '型号',
+  },
+  {
+    component: 'DatePicker',
+    componentProps: {
+      showTime: true,
+      format: 'YYYY-MM-DD HH:mm:ss',
+      valueFormat: 'YYYY-MM-DD HH:mm:ss',
+      getPopupContainer,
+    },
+    label: '生产时间',
+    fieldName: 'productionTime',
+    rules: 'required',
+  },
+  {
+    component: 'RadioGroup',
+    componentProps: {
+      buttonStyle: 'solid',
+      options: getDictOptions(DictEnum.SYS_NORMAL_DISABLE),
+      optionType: 'button',
+    },
+    defaultValue: '0',
+    fieldName: 'status',
+    formItemClass: 'col-span-2 lg:col-span-1',
+    label: '状态',
+  },
+  {
+    component: 'Textarea',
     dependencies: {
       show: () => true,
       triggerFields: [''],
     },
     fieldName: 'vehicleDesc',
-    label: 'vehicleDesc',
+    label: '备注',
   },
 ];

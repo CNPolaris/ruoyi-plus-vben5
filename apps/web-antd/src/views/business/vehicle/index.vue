@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
 
@@ -84,42 +83,41 @@ async function handleDelete(row: any) {
 }
 
 function handleAdd() {
-  // drawerApi.setData({});
+  drawerApi.setData({});
   drawerApi.open();
 }
-
 </script>
 
 <template>
-  <Page v-if="isSuperAdmin" :auto-content-height="true">
-      <BasicTable table-title="载具列表">
-        <template #toolbar-tools>
-          <Space>
+  <Page :auto-content-height="true">
+    <BasicTable table-title="载具列表">
+      <template #toolbar-tools>
+        <Space>
           <a-button
-            v-access:code="['business:vehicle:export']"
+            v-access:code="['iot:vehicle:export']"
             @click="handleDownloadExcel"
           >
             {{ $t('pages.common.export') }}
           </a-button>
-            <a-button
+          <a-button
             :disabled="!vxeCheckboxChecked(tableApi)"
             danger
             type="primary"
-            v-access:code="['business:vehicle:remove']"
+            v-access:code="['iot:vehicle:remove']"
             @click="handleMultiDelete"
           >
             {{ $t('pages.common.delete') }}
           </a-button>
           <a-button
             type="primary"
-            v-access:code="['business:vehicle:add']"
+            v-access:code="['iot:vehicle:add']"
             @click="handleAdd"
           >
             {{ $t('pages.common.add') }}
           </a-button>
-          </Space>
-        </template>
-        <template #action="{ row }">
+        </Space>
+      </template>
+      <template #action="{ row }">
         <Space v-if="row.id !== 1">
           <ghost-button
             v-access:code="['business:vehicle:edit']"
@@ -143,9 +141,7 @@ function handleAdd() {
           </Popconfirm>
         </Space>
       </template>
-      </BasicTable>
-      <VehicleDrawer @reload="tableApi.query()" />
+    </BasicTable>
+    <VehicleDrawer @reload="tableApi.query()" />
   </Page>
-  <Fallback v-else description="您没有租户的访问权限" status="403" />
-
 </template>

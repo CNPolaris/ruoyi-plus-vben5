@@ -6,10 +6,8 @@ import { $t } from '@vben/locales';
 import { cloneDeep } from '@vben/utils';
 
 import { useVbenForm } from '#/adapter/form';
-import { 
-  vehicleAdd
-} from '#/api/business/vehicle';
-import { packageSelectList } from '#/api/system/tenant-package';
+import { modelSelectList } from '#/api/business/model';
+import { vehicleAdd, vehicleInfo, vehicleUpdate } from '#/api/business/vehicle';
 import { defaultFormValueGetter, useBeforeCloseDiff } from '#/utils/popup';
 
 import { drawerSchema } from './data';
@@ -34,6 +32,26 @@ const [BasicForm, formApi] = useVbenForm({
   wrapperClass: 'grid-cols-2',
 });
 
+async function setupModelSelect() {
+  const modelListResult = await modelSelectList();
+  const options = modelListResult.map((item) => ({
+    label: item.modelName,
+    value: item.id,
+  }));
+  console.log(modelListResult);
+  formApi.updateSchema([
+    {
+      componentProps: {
+        optionFilterProp: 'label',
+        optionLabelProp: 'label',
+        options,
+        showSearch: true,
+      },
+      fieldName: 'modelId',
+    },
+  ]);
+}
+
 const { onBeforeClose, markInitialized, resetInitialized } = useBeforeCloseDiff(
   {
     initializedGetter: defaultFormValueGetter(formApi),
@@ -54,11 +72,11 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
     const { id } = drawerApi.getData() as { id?: number | string };
     isUpdate.value = !!id;
     // 初始化
-    // await setupPackageSelect();
+    await setupModelSelect();
 
     if (isUpdate.value && id) {
-      // const record = await tenantInfo(id);
-      // await formApi.setValues(record);
+      const record = await vehicleInfo(id);
+      await formApi.setValues(record);
     }
 
     formApi.updateSchema([
@@ -76,7 +94,23 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
 });
 
 async function handleConfirm() {
-
+  try {
+    drawerApi.lock(true);
+    const { valid } = await formApi.validate();
+    if (!valid) {
+      return;
+    }
+    const data = cloneDeep(await formApi.getValues());
+    await (isUpdate.value ? vehicleUpdate(data) : vehicleAdd(data));
+    resetInitialized();
+    emit('reload');
+    drawerApi.close();
+    // 重新加载
+  } catch (error) {
+    console.error(error);
+  } finally {
+    drawerApi.lock(false);
+  }
 }
 
 async function handleClosed() {
