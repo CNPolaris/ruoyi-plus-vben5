@@ -115,6 +115,16 @@ function handleAdd() {
           </a-button>
         </Space>
       </template>
+      <template #status="{ row }">
+        <TableSwitch
+            v-model:value="row.status"
+            :api="() => vehicleStatusChange(row)"
+            :disabled="
+              !isSuperAdmin
+            "
+            @reload="() => tableApi.query()"
+          />
+      </template>
       <template #action="{ row }">
         <Space v-if="row.id !== 1">
           <ghost-button

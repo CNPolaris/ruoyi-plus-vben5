@@ -9,7 +9,7 @@ import { getDictOptions } from '#/utils/dict';
 export const querySchema: FormSchemaGetter = () => [
   {
     component: 'Input',
-    fieldName: 'vin',
+    fieldName: 'mmsi',
     label: '识别号',
   },
   {
@@ -30,7 +30,7 @@ export const columns: VxeGridProps['columns'] = [
     title: '编号',
   },
   {
-    field: 'vin',
+    field: 'mmsi',
     title: '识别码',
   },
   {

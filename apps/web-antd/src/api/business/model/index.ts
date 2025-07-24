@@ -33,7 +33,7 @@ export function modelRemove(ids: IDS) {
   return requestClient.deleteWithMsg<void>(`${Api.root}/${ids}`);
 }
 
-export function modelStatusCHange(data: Partial<Model>) {
+export function modelStatusChange(data: Partial<Model>) {
   const requestData = {
     id: data.id,
     status: data.status,

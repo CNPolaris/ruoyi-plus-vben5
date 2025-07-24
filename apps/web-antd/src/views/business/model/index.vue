@@ -13,8 +13,9 @@ import { getVxePopupContainer } from '@vben/utils';
 
 import { Popconfirm, Space } from 'ant-design-vue';
 
+import { TableSwitch } from '#/components/table';
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
-import { modelList } from '#/api/business/model';
+import { modelList, modelStatusChange } from '#/api/business/model';
 
 import { columns, querySchema } from './data';
 import modelDrawer from './model-drawer.vue';
@@ -112,6 +113,16 @@ async function handleEdit(row: any) {}
             {{ $t('pages.common.add') }}
           </a-button>
         </Space>
+      </template>
+      <template #status="{ row }">
+        <TableSwitch
+            v-model:value="row.status"
+            :api="() => modelStatusChange(row)"
+            :disabled="
+              !isSuperAdmin
+            "
+            @reload="() => tableApi.query()"
+          />
       </template>
       <template #action="{ row }">
         <Space v-if="row.id !== 1">
