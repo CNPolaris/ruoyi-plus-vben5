@@ -7,7 +7,7 @@ import { $t } from '@vben/locales';
 import { cloneDeep } from 'lodash-es';
 
 import { useVbenForm } from '#/adapter/form';
-import { modelAdd, modelUpdate } from '#/api/business/model';
+import { modelAdd, modelUpdate } from '#/api/iot/model';
 import { defaultFormValueGetter, useBeforeCloseDiff } from '#/utils/popup';
 
 import { drawerSchema } from './data';

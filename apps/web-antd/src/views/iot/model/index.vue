@@ -2,7 +2,7 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { Model } from '#/api/business/model/model';
+import type { Model } from '#/api/iot/model/model';
 import type { PageQuery } from '#/api/common';
 
 import { computed } from 'vue';
@@ -15,7 +15,7 @@ import { Popconfirm, Space } from 'ant-design-vue';
 
 import { TableSwitch } from '#/components/table';
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
-import { modelList, modelStatusChange } from '#/api/business/model';
+import { modelList, modelStatusChange } from '#/api/iot/model';
 
 import { columns, querySchema } from './data';
 import modelDrawer from './model-drawer.vue';
@@ -116,13 +116,11 @@ async function handleEdit(row: any) {}
       </template>
       <template #status="{ row }">
         <TableSwitch
-            v-model:value="row.status"
-            :api="() => modelStatusChange(row)"
-            :disabled="
-              !isSuperAdmin
-            "
-            @reload="() => tableApi.query()"
-          />
+          v-model:value="row.status"
+          :api="() => modelStatusChange(row)"
+          :disabled="!isSuperAdmin"
+          @reload="() => tableApi.query()"
+        />
       </template>
       <template #action="{ row }">
         <Space v-if="row.id !== 1">

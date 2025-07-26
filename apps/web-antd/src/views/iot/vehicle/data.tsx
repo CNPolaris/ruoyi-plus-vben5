@@ -6,6 +6,10 @@ import { getPopupContainer } from '@vben/utils';
 
 import { getDictOptions } from '#/utils/dict';
 
+import dayjs from 'dayjs';
+
+import { z } from '#/adapter/form';
+
 export const querySchema: FormSchemaGetter = () => [
   {
     component: 'Input',
@@ -14,12 +18,12 @@ export const querySchema: FormSchemaGetter = () => [
   },
   {
     component: 'Select',
-    fieldName: 'modelId',
-    label: '型号',
-    defaultValue: '',
     componentProps: {
-      allowClear: false,
+      getPopupContainer,
+      options: getDictOptions(DictEnum.SYS_NORMAL_DISABLE),
     },
+    fieldName: 'status',
+    label: '状态',
   },
 ];
 
@@ -27,11 +31,39 @@ export const columns: VxeGridProps['columns'] = [
   { type: 'checkbox', width: 60 },
   {
     field: 'id',
-    title: '编号',
+    title: '索引',
   },
   {
     field: 'mmsi',
     title: '识别码',
+  },
+  {
+    field: 'status',
+    title: '状态',
+    slots: { default: 'status' },
+    minWidth: 50,
+  },
+  {
+    field: 'clientSecret',
+    title: '客户端密钥',
+  },
+  {
+    field: 'validTimeStart',
+    title: '有效期开始时间',
+  },
+  {
+    field: 'validTimeEnd',
+    title: '有效期结束时间',
+  },
+  {
+    field: 'brokerStatus',
+    title: '客户端状态',
+    slots: { default: 'brokerStatus' },
+    minWidth: 50,
+  },
+  {
+    field: 'modelName',
+    title: '型号',
   },
   {
     field: 'productionTime',
@@ -50,7 +82,7 @@ export const columns: VxeGridProps['columns'] = [
     fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
-    width: 300,
+    width: 200,
   },
 ];
 
@@ -86,6 +118,30 @@ export const drawerSchema: FormSchemaGetter = () => [
     },
     label: '生产时间',
     fieldName: 'productionTime',
+    rules: 'required',
+  },
+  {
+    component: 'DatePicker',
+    componentProps: {
+      showTime: true,
+      format: 'YYYY-MM-DD HH:mm:ss',
+      valueFormat: 'YYYY-MM-DD HH:mm:ss',
+      getPopupContainer,
+    },
+    label: '有效期开始时间',
+    fieldName: 'validTimeStart',
+    rules: 'required',
+  },
+  {
+    component: 'DatePicker',
+    componentProps: {
+      showTime: true,
+      format: 'YYYY-MM-DD HH:mm:ss',
+      valueFormat: 'YYYY-MM-DD HH:mm:ss',
+      getPopupContainer,
+    },
+    label: '有效期结束时间',
+    fieldName: 'validTimeEnd',
     rules: 'required',
   },
   {

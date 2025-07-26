@@ -6,8 +6,8 @@ import { $t } from '@vben/locales';
 import { cloneDeep } from '@vben/utils';
 
 import { useVbenForm } from '#/adapter/form';
-import { modelSelectList } from '#/api/business/model';
-import { vehicleAdd, vehicleInfo, vehicleUpdate } from '#/api/business/vehicle';
+import { modelSelectList } from '#/api/iot/model';
+import { vehicleAdd, vehicleInfo, vehicleUpdate } from '#/api/iot/vehicle';
 import { defaultFormValueGetter, useBeforeCloseDiff } from '#/utils/popup';
 
 import { drawerSchema } from './data';

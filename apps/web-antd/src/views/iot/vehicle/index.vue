@@ -9,13 +9,20 @@ import { useAccess } from '@vben/access';
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import { getVxePopupContainer } from '@vben/utils';
 
-import { Popconfirm, Space } from 'ant-design-vue';
+import { Modal, Popconfirm, Space } from 'ant-design-vue';
 
+import { TableSwitch } from '#/components/table';
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
-import { vehicleList, vehicleRemove } from '#/api/business/vehicle';
+import {
+  vehicleList,
+  vehicleRemove,
+  vehicleStatusChange,
+} from '#/api/iot/vehicle';
+import type { Vehicle } from '#/api/iot/vehicle/model';
 
 import { columns, querySchema } from './data';
 import vehicleDrawer from './vehicle-drawer.vue';
+import type { PageQuery } from '#/api/common';
 
 const { hasAccessByCodes, hasAccessByRoles } = useAccess();
 
@@ -32,6 +39,13 @@ const formOptions: VbenFormProps = {
   },
   schema: querySchema(),
   wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
+  handleReset: async () => {
+    const { formApi, reload } = tableApi;
+    await formApi.resetForm();
+    const formValues = formApi.form.values;
+    formApi.setLatestSubmissionValues(formValues);
+    await reload(formValues);
+  },
 };
 
 const gridOptions: VxeGridProps = {
@@ -65,7 +79,7 @@ const gridOptions: VxeGridProps = {
   id: 'business-vehicle-index',
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({
+const [BasicTable, tableApi] = useVbenVxeGrid<Vehicle, PageQuery>({
   formOptions,
   gridOptions,
 });
@@ -84,6 +98,24 @@ function handleAdd() {
   drawerApi.setData({});
   drawerApi.open();
 }
+
+function handleDownloadExcel() {}
+
+function handleMultiDelete() {
+  const rows = tableApi.grid.getCheckboxRecords();
+  const ids = rows.map((row: Vehicle) => row.id);
+  Modal.confirm({
+    title: '提示',
+    okType: 'danger',
+    content: `确认删除选中的${ids.length}条记录吗？`,
+    onOk: async () => {
+      await vehicleRemove(ids);
+      await tableApi.query();
+    },
+  });
+}
+
+async function handleEdit(row: any) {}
 </script>
 
 <template>
@@ -117,18 +149,24 @@ function handleAdd() {
       </template>
       <template #status="{ row }">
         <TableSwitch
-            v-model:value="row.status"
-            :api="() => vehicleStatusChange(row)"
-            :disabled="
-              !isSuperAdmin
-            "
-            @reload="() => tableApi.query()"
-          />
+          v-model:value="row.status"
+          :api="() => vehicleStatusChange(row)"
+          :disabled="!isSuperAdmin"
+          @reload="() => tableApi.query()"
+        />
+      </template>
+      <template #brokerStatus="{ row }">
+        <TableSwitch
+          v-model:value="row.brokerStatus"
+          :api="() => vehicleStatusChange(row)"
+          :disabled="!isSuperAdmin"
+          @reload="() => tableApi.query()"
+        />
       </template>
       <template #action="{ row }">
         <Space v-if="row.id !== 1">
           <ghost-button
-            v-access:code="['business:vehicle:edit']"
+            v-access:code="['iot:vehicle:edit']"
             @click="handleEdit(row)"
           >
             {{ $t('pages.common.edit') }}
@@ -141,7 +179,7 @@ function handleAdd() {
           >
             <ghost-button
               danger
-              v-access:code="['business:vehicle:remove']"
+              v-access:code="['iot:vehicle:remove']"
               @click.stop=""
             >
               {{ $t('pages.common.delete') }}

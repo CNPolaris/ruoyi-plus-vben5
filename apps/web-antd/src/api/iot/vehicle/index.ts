@@ -29,3 +29,7 @@ export function vehicleUpdate(data: Partial<Vehicle>) {
 export function vehicleInfo(id: ID) {
   return requestClient.get<Vehicle>(`${Api.root}/${id}`);
 }
+
+export function vehicleStatusChange() {
+  
+}
