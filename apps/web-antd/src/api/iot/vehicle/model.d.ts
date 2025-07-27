@@ -5,8 +5,10 @@ export interface Vehicle {
   modelName: string;
   productionTime: string;
   status: string;
-  clientSecret: string;
+  apiKey: string;
+  secretKey: string;
   validTimeStart: string;
   validTimeEnd: string;
   brokerStatus: string;
+  onLine: string;
 }

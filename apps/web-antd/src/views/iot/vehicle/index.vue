@@ -116,6 +116,8 @@ function handleMultiDelete() {
 }
 
 async function handleEdit(row: any) {}
+
+async function handleForceOffline(row: any) {}
 </script>
 
 <template>
@@ -165,6 +167,14 @@ async function handleEdit(row: any) {}
       </template>
       <template #action="{ row }">
         <Space v-if="row.id !== 1">
+          <Popconfirm
+            :get-popup-container="getVxePopupContainer"
+            :title="`确认踢除下线[${row.mmsi}]?`"
+            placement="left"
+            @confirm="handleForceOffline(row)"
+          >
+            <ghost-button danger v-if="row.onLine !== `1`"> 踢除 </ghost-button>
+          </Popconfirm>
           <ghost-button
             v-access:code="['iot:vehicle:edit']"
             @click="handleEdit(row)"

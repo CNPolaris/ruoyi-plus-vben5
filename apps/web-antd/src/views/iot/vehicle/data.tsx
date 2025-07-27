@@ -3,6 +3,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { DictEnum } from '@vben/constants';
 import { getPopupContainer } from '@vben/utils';
+import { renderDict } from '#/utils/render';
 
 import { getDictOptions } from '#/utils/dict';
 
@@ -44,7 +45,11 @@ export const columns: VxeGridProps['columns'] = [
     minWidth: 50,
   },
   {
-    field: 'clientSecret',
+    field: 'apiKey',
+    title: '客户端Key',
+  },
+  {
+    field: 'secretKey',
     title: '客户端密钥',
   },
   {
@@ -55,11 +60,21 @@ export const columns: VxeGridProps['columns'] = [
     field: 'validTimeEnd',
     title: '有效期结束时间',
   },
+  // {
+  //   field: 'brokerStatus',
+  //   title: '客户端状态',
+  //   slots: { default: 'brokerStatus' },
+  //   minWidth: 50,
+  // },
   {
-    field: 'brokerStatus',
-    title: '客户端状态',
-    slots: { default: 'brokerStatus' },
-    minWidth: 50,
+    title: '状态',
+    field: 'onLine',
+    width: 100,
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.onLine, DictEnum.SYS_NORMAL_DISABLE);
+      },
+    },
   },
   {
     field: 'modelName',
@@ -68,10 +83,6 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'productionTime',
     title: '生产时间',
-  },
-  {
-    field: 'createTime',
-    title: '创建时间',
   },
   {
     field: 'updateTime',
