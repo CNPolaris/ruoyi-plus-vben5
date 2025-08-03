@@ -21,11 +21,6 @@ export const querySchema: FormSchemaGetter = () => [
 export const columns: VxeGridProps['columns'] = [
   { type: 'checkbox', width: 60 },
   {
-    field: 'id',
-    title: '索引',
-    minWidth: 60,
-  },
-  {
     field: 'modelType',
     title: '类型',
     minWidth: 120,

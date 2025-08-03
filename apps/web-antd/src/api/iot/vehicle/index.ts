@@ -8,6 +8,7 @@ enum Api {
   root = '/iot/vehicle',
   vehicleExport = '/iot/vehicle/export',
   vehicleList = '/iot/vehicle/list',
+  denyVehicle = '/iot/vehicle/deny',
 }
 
 export function vehicleList(params?: PageQuery) {
@@ -32,4 +33,8 @@ export function vehicleInfo(id: ID) {
 
 export function vehicleStatusChange() {
   
+}
+
+export function vehicleDeny(id: ID) {
+  return requestClient.deleteWithMsg<void>(`${Api.denyVehicle}/${id}`);
 }

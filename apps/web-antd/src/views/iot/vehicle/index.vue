@@ -2,6 +2,8 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { PageQuery } from '#/api/common';
+import type { Vehicle } from '#/api/iot/vehicle/model';
 
 import { computed } from 'vue';
 
@@ -11,18 +13,17 @@ import { getVxePopupContainer } from '@vben/utils';
 
 import { Modal, Popconfirm, Space } from 'ant-design-vue';
 
-import { TableSwitch } from '#/components/table';
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 import {
+  vehicleDeny,
   vehicleList,
   vehicleRemove,
   vehicleStatusChange,
 } from '#/api/iot/vehicle';
-import type { Vehicle } from '#/api/iot/vehicle/model';
+import { TableSwitch } from '#/components/table';
 
 import { columns, querySchema } from './data';
 import vehicleDrawer from './vehicle-drawer.vue';
-import type { PageQuery } from '#/api/common';
 
 const { hasAccessByCodes, hasAccessByRoles } = useAccess();
 
@@ -117,7 +118,10 @@ function handleMultiDelete() {
 
 async function handleEdit(row: any) {}
 
-async function handleForceOffline(row: any) {}
+async function handleForceOffline(row: any) {
+  await vehicleDeny(row.mmsi);
+  await tableApi.query();
+}
 </script>
 
 <template>
