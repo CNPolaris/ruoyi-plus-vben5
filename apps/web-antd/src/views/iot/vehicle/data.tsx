@@ -33,11 +33,6 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'mmsi',
     title: '识别码',
-  },
-  {
-    field: 'status',
-    title: '状态',
-    slots: { default: 'status' },
     minWidth: 50,
   },
   {
@@ -62,16 +57,7 @@ export const columns: VxeGridProps['columns'] = [
   //   slots: { default: 'brokerStatus' },
   //   minWidth: 50,
   // },
-  {
-    title: '状态',
-    field: 'onLine',
-    width: 100,
-    slots: {
-      default: ({ row }) => {
-        return renderDict(row.onLine, DictEnum.SYS_NORMAL_DISABLE);
-      },
-    },
-  },
+
   {
     field: 'modelName',
     title: '型号',
@@ -81,8 +67,20 @@ export const columns: VxeGridProps['columns'] = [
     title: '生产时间',
   },
   {
-    field: 'updateTime',
-    title: '更新时间',
+    field: 'status',
+    title: '状态',
+    slots: { default: 'status' },
+    minWidth: 40,
+  },
+  {
+    title: '在线状态',
+    field: 'onLine',
+    width: 80,
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.onLine, DictEnum.SYS_NORMAL_DISABLE);
+      },
+    },
   },
   {
     field: 'action',

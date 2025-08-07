@@ -9,6 +9,7 @@ enum Api {
   vehicleExport = '/iot/vehicle/export',
   vehicleList = '/iot/vehicle/list',
   denyVehicle = '/iot/vehicle/deny',
+  vehicleStatusChange = '/iot/vehicle/changeStatus',
 }
 
 export function vehicleList(params?: PageQuery) {
@@ -31,8 +32,13 @@ export function vehicleInfo(id: ID) {
   return requestClient.get<Vehicle>(`${Api.root}/${id}`);
 }
 
-export function vehicleStatusChange() {
-  
+export function vehicleStatusChange(data: Partial<Vehicle>) {
+  const requestData = {
+    id: data.id,
+    mmsi: data.mmsi,
+    status: data.status,
+  };
+  return requestClient.putWithMsg<void>(Api.vehicleStatusChange, requestData);
 }
 
 export function vehicleDeny(id: ID) {

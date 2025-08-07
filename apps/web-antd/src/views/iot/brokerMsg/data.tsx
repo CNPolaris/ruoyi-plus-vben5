@@ -17,6 +17,28 @@ export const querySchema: FormSchemaGetter = () => [
     fieldName: 'mmsi',
     label: '识别号',
   },
+  {
+    component: 'DatePicker',
+    componentProps: {
+      showTime: true,
+      format: 'YYYY-MM-DD HH:mm:ss',
+      valueFormat: 'YYYY-MM-DD HH:mm:ss',
+      getPopupContainer,
+    },
+    label: '起始时间',
+    fieldName: 'startTime',
+  },
+  {
+    component: 'DatePicker',
+    componentProps: {
+      showTime: true,
+      format: 'YYYY-MM-DD HH:mm:ss',
+      valueFormat: 'YYYY-MM-DD HH:mm:ss',
+      getPopupContainer,
+    },
+    label: '结束时间',
+    fieldName: 'endTime',
+  },
 ];
 
 export const columns: VxeGridProps['columns'] = [
@@ -32,7 +54,7 @@ export const columns: VxeGridProps['columns'] = [
     field: 'timestamp',
     title: '时间戳',
     formatter: ({ cellValue }) => {
-      return dayjs(cellValue).format('YYYY-MM-DD HH:mm:ss');
+      return dayjs(cellValue).format('YYYY-MM-DD HH:mm:ss:SSS');
     },
   },
 ];

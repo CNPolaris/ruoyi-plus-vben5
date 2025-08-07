@@ -161,14 +161,6 @@ async function handleForceOffline(row: any) {
           @reload="() => tableApi.query()"
         />
       </template>
-      <template #brokerStatus="{ row }">
-        <TableSwitch
-          v-model:value="row.brokerStatus"
-          :api="() => vehicleStatusChange(row)"
-          :disabled="!isSuperAdmin"
-          @reload="() => tableApi.query()"
-        />
-      </template>
       <template #action="{ row }">
         <Space v-if="row.id !== 1">
           <Popconfirm
