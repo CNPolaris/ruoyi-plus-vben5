@@ -11,4 +11,7 @@ export interface Vehicle {
   validTimeEnd: string;
   brokerStatus: string;
   onLine: string;
+  latestLat: number;
+  latestLng: number;
+  latestUpdate: number;
 }

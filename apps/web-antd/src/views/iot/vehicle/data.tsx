@@ -29,48 +29,61 @@ export const querySchema: FormSchemaGetter = () => [
 ];
 
 export const columns: VxeGridProps['columns'] = [
-  { type: 'checkbox', width: 60 },
   {
     field: 'mmsi',
     title: '识别码',
-    minWidth: 50,
+    width: 120,
+    fixed: 'left',
   },
   {
     field: 'apiKey',
     title: '客户端Key',
+    width: 150,
   },
   {
     field: 'secretKey',
     title: '客户端密钥',
+    width: 150,
   },
   {
-    field: 'validTimeStart',
-    title: '有效期开始时间',
+    field: 'latestLng',
+    title: '最新经度',
+    width: 150,
   },
-  {
-    field: 'validTimeEnd',
-    title: '有效期结束时间',
-  },
-  // {
-  //   field: 'brokerStatus',
-  //   title: '客户端状态',
-  //   slots: { default: 'brokerStatus' },
-  //   minWidth: 50,
-  // },
 
   {
-    field: 'modelName',
-    title: '型号',
+    field: 'latestLat',
+    title: '最新纬度',
+    width: 150,
+  },
+  {
+    field: 'latestUpdate',
+    title: '最后定位时间',
+    width: 150,
+    formatter: ({ cellValue }) => {
+      return dayjs(cellValue).format('YYYY-MM-DD HH:mm:ss:SSS');
+    },
   },
   {
     field: 'productionTime',
     title: '生产时间',
+    width: 150,
+  },
+  {
+    field: 'validTimeStart',
+    title: '有效期开始时间',
+    width: 150,
+  },
+  {
+    field: 'validTimeEnd',
+    title: '有效期结束时间',
+    width: 150,
   },
   {
     field: 'status',
     title: '状态',
     slots: { default: 'status' },
-    minWidth: 40,
+    width: 80,
   },
   {
     title: '在线状态',

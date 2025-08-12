@@ -76,6 +76,7 @@ const gridOptions: VxeGridProps = {
   },
   rowConfig: {
     keyField: 'id',
+    isHover: true,
   },
   id: 'business-vehicle-index',
 };
@@ -91,8 +92,8 @@ const [VehicleDrawer, drawerApi] = useVbenDrawer({
 
 async function handleDelete(row: any) {
   await vehicleRemove([row.id]);
-  await tableApi.query();
   // 重新加载
+  await tableApi.query();
 }
 
 function handleAdd() {
@@ -163,6 +164,9 @@ async function handleForceOffline(row: any) {
       </template>
       <template #action="{ row }">
         <Space v-if="row.id !== 1">
+          <ghost-button>
+            {{ $t('pages.common.info') }}
+          </ghost-button>
           <Popconfirm
             :get-popup-container="getVxePopupContainer"
             :title="`确认踢除下线[${row.mmsi}]?`"
