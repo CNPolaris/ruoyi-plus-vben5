@@ -24,6 +24,7 @@ import { TableSwitch } from '#/components/table';
 
 import { columns, querySchema } from './data';
 import vehicleDrawer from './vehicle-drawer.vue';
+import vehicleDetailDrawer from './vehicle-detail-drawer.vue';
 
 const { hasAccessByCodes, hasAccessByRoles } = useAccess();
 
@@ -90,6 +91,10 @@ const [VehicleDrawer, drawerApi] = useVbenDrawer({
   connectedComponent: vehicleDrawer,
 });
 
+const [VehicleDetailDrawer, vehicleDetailDrawerApi] = useVbenDrawer({
+  connectedComponent: vehicleDetailDrawer,
+});
+
 async function handleDelete(row: any) {
   await vehicleRemove([row.id]);
   // 重新加载
@@ -119,6 +124,10 @@ function handleMultiDelete() {
 
 async function handleEdit(row: any) {}
 
+async function handleDetail(row: any) {
+  vehicleDetailDrawerApi.setData({ vehicle: row });
+  vehicleDetailDrawerApi.open();
+}
 async function handleForceOffline(row: any) {
   await vehicleDeny(row.mmsi);
   await tableApi.query();
@@ -164,7 +173,11 @@ async function handleForceOffline(row: any) {
       </template>
       <template #action="{ row }">
         <Space v-if="row.id !== 1">
-          <ghost-button>
+          <ghost-button
+            placement="right"
+            v-access:code="['iot:vehicle:edit']"
+            @click="handleDetail(row)"
+          >
             {{ $t('pages.common.info') }}
           </ghost-button>
           <Popconfirm
@@ -199,5 +212,6 @@ async function handleForceOffline(row: any) {
       </template>
     </BasicTable>
     <VehicleDrawer @reload="tableApi.query()" />
+    <VehicleDetailDrawer append-to-main />
   </Page>
 </template>

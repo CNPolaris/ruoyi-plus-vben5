@@ -6,5 +6,10 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
     "noEmit": false
   },
-  "include": ["vite.config.mts"]
+  "include": [
+    "vite.config.mts",
+    "./node_modules/@vuemap/vue-amap/global.d.ts",
+    "./node_modules/@vuemap/vue-amap-loca/global.d.ts",
+    "./node_modules/@vuemap/vue-amap-extra/global.d.ts"
+  ]
 }

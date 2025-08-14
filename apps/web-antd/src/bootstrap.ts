@@ -17,12 +17,20 @@ import { initSetupVbenForm } from './adapter/form';
 import App from './app.vue';
 import { router } from './router';
 
+import VueAMap, {initAMapApiLoader} from '@vuemap/vue-amap';
+import '@vuemap/vue-amap/dist/style.css';
+
 async function bootstrap(namespace: string) {
   // 初始化组件适配器
   await initComponentAdapter();
 
   // 初始化表单组件
   await initSetupVbenForm();
+  // 初始化 VueAMap
+  initAMapApiLoader({
+    key: 'b672c3986fb3d8eba62f37edaa074ff8',
+    securityJsCode: 'ad5cfcf35a0a7fca097f4bed71ffa48f',
+  });
 
   // // 设置弹窗的默认配置
   // setDefaultModalProps({
@@ -34,7 +42,8 @@ async function bootstrap(namespace: string) {
   // });
 
   const app = createApp(App);
-
+  // 注册AMAP插件
+  app.use(VueAMap);
   // 全局组件
   setupGlobalComponent(app);
   // 注册v-loading指令

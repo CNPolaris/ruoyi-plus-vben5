@@ -9,6 +9,7 @@ export interface Vehicle {
   secretKey: string;
   validTimeStart: string;
   validTimeEnd: string;
+  remark: string;
   brokerStatus: string;
   onLine: string;
   latestLat: number;
