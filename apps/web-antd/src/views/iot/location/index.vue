@@ -14,10 +14,22 @@ import type { LocationSegmentQuery, VehicleLocation } from '#/api/iot/location/m
 const zoom = ref(12);
 const center = ref([121.599_96, 31.197_646]);
 const map = ref(null);
+const animationInterval = ref<null>(null);
 const vehiclePolyline = reactive({
   path: [] as [number, number][],
   strokeColor: '#FF0000',
   strokeWeight: 5,
+});
+const animationLine = reactive({
+  path: [] as [number, number][],
+  strokeColor: '#FF6600',
+  strokeWeight: 5,
+  visible: false,
+});
+const animationMarker = reactive({
+  visible: false,
+  position: [121.599_96, 31.197_646],
+  icon: 'https://a.amap.com/jsapi_demos/static/demo-center/icons/poi-marker-default.png',
 });
 const init = (o: any) => {
   map.value = o;
@@ -46,11 +58,10 @@ const currentLoadIndex = ref<number>(0); // 当前加载索引
 const loadTimer = ref<NodeJS.Timeout | null>(null); // 加载定时器
 
 // 状态控制
-const isLoading = ref<boolean>(false);
-
 const startTimeRecord = ref<string>('');
 const endTimeRecord = ref<string>('');
-
+const isLoading = ref<boolean>(false);
+const isAnimating = ref<boolean>(false);
 const simplifyThreshold = ref<number>(50); // 轨迹简化阈值(米)
 const currentAnimationIndex = ref<number>(0);
 // 路由
@@ -327,6 +338,60 @@ function fitTrackBounds() {
 
 }
 /**
+ * 开始轨迹动画
+ */
+function startAnimation() {
+  // 清除上一个动画
+  stopAnimation();
+
+  isAnimating.value = true;
+  currentAnimationIndex.value = 0;
+  // 启动动画
+  const animationSpeed = Math.max(50, 500 - rawPoints.value.length / 10); // 根据点数调整速度
+  animationMarker.visible = true;
+  animationLine.visible = true;
+
+  animationInterval.value = setInterval(() => {
+    if (currentAnimationIndex.value >= rawPoints.value.length - 1) {
+      // 动画结束，重置
+      currentAnimationIndex.value = 0;
+      animationLine.path = [];
+    } else {
+      currentAnimationIndex.value++;
+      const currentPoint = rawPoints.value[currentAnimationIndex.value];
+      const convertResult = convertCoordinate(
+        currentPoint?.lng,
+        currentPoint?.lat,
+      );
+      // 更新标记
+      animationMarker.position = [convertResult[0], convertResult[1]];
+      // 更新动画轨迹
+      animationLine.path.push([convertResult[0], convertResult[1]]);
+      // 移动地图中心
+      if (currentAnimationIndex.value % 50 === 0) {
+        center.value = [convertResult[0], convertResult[1]];
+      }
+    }
+  }, animationSpeed);
+}
+
+/**
+ * 结束轨迹动画
+ */
+function stopAnimation() {
+  if (animationInterval.value) {
+    clearInterval(animationInterval.value);
+    animationInterval.value = null;
+  }
+  isAnimating.value = false;
+
+  animationMarker.visible = false;
+  animationLine.visible = false;
+
+  animationLine.path = [];
+  animationMarker.position = [];
+}
+/**
  * 查询时间段内的轨迹总数
  * @param startTime 开始时间
  * @param endTime 结束时间
@@ -485,6 +550,19 @@ const simplifyTrackData = (points: VehicleLocation[], threshold: number): void =
         :strokeColor="vehiclePolyline.strokeColor"
         :strokeWeight="vehiclePolyline.strokeWeight"
         :path="vehiclePolyline.path"
+      />
+      <el-amap-polyline
+        :editable="false"
+        :visible="animationLine.visible"
+        :draggable="false"
+        :strokeColor="animationLine.strokeColor"
+        :strokeWeight="animationLine.strokeWeight"
+        :path="animationLine.path"
+      />
+      <el-amap-marker
+        :icon="animationMarker.icon"
+        :position="animationMarker.position"
+        :visible="animationMarker.visible"
       />
     </ElAmap>
     <Modal>
