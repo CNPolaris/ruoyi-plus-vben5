@@ -9,7 +9,7 @@ import { useVbenDrawer, useVbenModal, VbenButton } from '@vben/common-ui';
 
 import { CopyOutlined } from '@ant-design/icons-vue';
 import { Descriptions, DescriptionsItem, Tag, Button } from 'ant-design-vue';
-import * as CoordUtil from '#/utils/coordinateTransform.js';
+import { gps84_To_gcj02 } from '@vuemap/vue-amap'
 import { useClipboard } from '@vueuse/core';
 const { text, isSupported, copy } = useClipboard();
 
@@ -41,9 +41,9 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
 });
 
 async function addVehicleMarker(lon: number, lat: number) {
-  const gcj02: [number, number] = CoordUtil.wgs84toGcj02(lon, lat);
-  center.value = gcj02;
-  componentMarker.value.position = gcj02;
+  const gcj02 = gps84_To_gcj02(Number.parseFloat(lon), Number.parseFloat(lat));
+  center.value = [gcj02.lng, gcj02.lat];
+  componentMarker.value.position = [gcj02.lng, gcj02.lat];
 }
 </script>
 

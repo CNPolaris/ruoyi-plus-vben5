@@ -4,20 +4,25 @@ import { ElAmap } from '@vuemap/vue-amap';
 import { useRouter } from 'vue-router';
 import { querySchema } from './data';
 import { message } from 'ant-design-vue';
-import { onMounted, ref, computed, onUnmounted } from 'vue';
+import { onMounted, ref, computed, onUnmounted, reactive } from 'vue';
 import dayjs from 'dayjs';
-
+import { gps84_To_gcj02 } from '@vuemap/vue-amap'
 import { locationSegmentCount, locationSegmentList } from '#/api/iot/location';
 import type { LocationSegmentQuery, VehicleLocation } from '#/api/iot/location/model';
-import { mode } from 'crypto-js';
 
 // 地图初始化
 const zoom = ref(12);
 const center = ref([121.599_96, 31.197_646]);
 const map = ref(null);
+const vehiclePolyline = reactive({
+  path: [] as [number, number][],
+  strokeColor: '#FF0000',
+  strokeWeight: 5,
+});
 const init = (o: any) => {
   map.value = o;
 };
+
 // 轨迹数据相关
 const totalCount = ref(0); // 总点数
 const segmentSize = ref(1000); // 每段轨迹点数
@@ -26,8 +31,8 @@ const totalPages = computed<number>(() => {
     ? Math.ceil(totalCount.value / segmentSize.value)
     : 0;
 });
-const rawPoints = ref<any[]>([]); // 原始点数据
-const simplePoints = ref<any[]>([]); // 处理后的点数据
+const rawPoints = ref<VehicleLocation[]>([]); // 原始点数据
+const simplePoints = ref<VehicleLocation[]>([]); // 处理后的点数据
 const currentLoadedSegments = ref<number[]>([]); // 已加载的段
 const loadingSegments = ref<number[]>([]); // 正在加载的段
 const isLoadingSegments = computed<boolean>(() => {
@@ -46,7 +51,7 @@ const isLoading = ref<boolean>(false);
 const startTimeRecord = ref<string>('');
 const endTimeRecord = ref<string>('');
 
-const simplifyThreshold = ref<number>(5); // 轨迹简化阈值(米)
+const simplifyThreshold = ref<number>(50); // 轨迹简化阈值(米)
 const currentAnimationIndex = ref<number>(0);
 // 路由
 const router = useRouter();
@@ -160,6 +165,10 @@ async function loadAllSegments() {
   // 开始分时加载
   await loadNextInSequence();
 }
+/**
+ * 分时加载轨迹数据
+ * 通过定时器控制每段加载间隔
+ */
 async function loadNextInSequence() {
   // 如果加载已取消或完成，退出
   if (
@@ -242,16 +251,14 @@ async function loadSegment(page: number): Promise<boolean> {
       totalCount.value - 1,
     );
     // 分段加载
-    const segmentData: VehicleLocation[] = handleGetTrackData(
+    await handleGetTrackData(
       startTimeRecord.value,
       endTimeRecord.value,
       page,
       segmentSize.value,
     );
     // 将新数据添加到原始点数据中
-    rawPoints.value = [...rawPoints.value, ...segmentData].sort(
-      (a, b) => a.recordTime - b.recordTime,
-    );
+    // rawPoints.value = [...rawPoints.value, ...segmentData];
     // 记录已经加载的段
     currentLoadedSegments.value = [...currentLoadedSegments.value, page].sort(
       (a, b) => a - b,
@@ -273,17 +280,22 @@ async function loadSegment(page: number): Promise<boolean> {
  * 重新在地图上进行渲染
  */
 function updateTrackDisplay() {
+  console.log('更新轨迹显示渲染');
+  console.log('当前原始轨迹点数:', rawPoints.value.length);
   if (rawPoints.value.length === 0) {
     simplePoints.value = [];
     return;
   }
+  // todo: 轨迹简化效果差
   // 简化轨迹数据
-  simplifyTrackData(rawPoints.value, simplifyThreshold.value); // 假设阈值为10米
-
+  // simplifyTrackData(rawPoints.value, simplifyThreshold.value); // 假设阈值为10米
+  // console.log('当前简化后轨迹点数:', simplePoints.value.length);
   // 重新进行动画渲染
   renderTranckAnimationOnMap();
 }
-
+/**
+ * 在地图上渲染轨迹动画
+ */
 function renderTranckAnimationOnMap() {
   // 创建轨迹线
   createTrackLine();
@@ -291,13 +303,29 @@ function renderTranckAnimationOnMap() {
   fitTrackBounds();
 }
 /**
+ * 坐标转换 强制进行浮点数处理
+ * @param lng 
+ * @param lat 
+ */
+function convertCoordinate(lng: number, lat: number): [number, number] {
+  const gcj02 = gps84_To_gcj02(Number.parseFloat(lng), Number.parseFloat(lat));
+  return [gcj02.lng, gcj02.lat];
+}
+/**
  * 创建轨迹线
  */
-function createTrackLine() {}
+function createTrackLine() {
+  vehiclePolyline.path = rawPoints.value.map((p) => {
+    return convertCoordinate(p.lng, p.lat);
+  });
+  rawPoints.value = []; // 清空原始点数据以节省内存
+}
 /**
  * 适配地图视野
  */
-function fitTrackBounds() {}
+function fitTrackBounds() {
+
+}
 /**
  * 查询时间段内的轨迹总数
  * @param startTime 开始时间
@@ -324,33 +352,33 @@ async function handleTrackCount(startTime: string, endTime: string) {
  * @param startIndex 起始索引
  * @param endIndex 结束索引
  */
-function handleGetTrackData(
+async function handleGetTrackData(
   startTime: string,
   endTime: string,
   segmentPage: number,
   segmentSize: number,
-): VehicleLocation[] {
+) {
   // 模拟获取轨迹数据
   console.log(
     `获取轨迹数据: ${startTime} - ${endTime}, 页码: ${segmentPage}, 每页大小: ${segmentSize}`,
   );
-  let params: LocationSegmentQuery = {
+  const params: LocationSegmentQuery = {
     mmsi: Number(router.currentRoute.value.query.mmsi),
     startTime,
     endTime,
     segmentPage,
     segmentSize,
   };
-  locationSegmentList(params).then((res) => {
-    return res;
-    // console.log(res);
+
+  await locationSegmentList(params).then((res) => {
+    rawPoints.value = [...rawPoints.value, ...res];
   });
-  return [];
 }
 /**
  * 简化轨迹数据（道格拉斯-普克算法）
  * @param points 轨迹点数组
  * @param threshold 轨迹控制精度
+ * @todo 轨迹简化效果太差 暂时使用原数据
  */
 const simplifyTrackData = (points: VehicleLocation[], threshold: number): void => {
   if (threshold <= 0 || points.length <= 2) {
@@ -450,6 +478,14 @@ const simplifyTrackData = (points: VehicleLocation[], threshold: number): void =
   <div class="p-1" style="height: 100%; width: 100%">
     <ElAmap :center="center" :zoom="zoom" @init="init">
       <el-amap-layer-satellite />
+      <el-amap-polyline
+        :editable="false"
+        :visible="true"
+        :draggable="false"
+        :strokeColor="vehiclePolyline.strokeColor"
+        :strokeWeight="vehiclePolyline.strokeWeight"
+        :path="vehiclePolyline.path"
+      />
     </ElAmap>
     <Modal>
       <template #title>轨迹数据加载</template>

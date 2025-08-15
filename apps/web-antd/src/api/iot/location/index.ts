@@ -13,7 +13,7 @@ export async function locationSegmentCount(params: LocationSegmentQuery) {
   return requestClient.get<number>(Api.segmentCount, { params });
 }
 
-export function locationSegmentList(params: LocationSegmentQuery) {
+export async function locationSegmentList(params: LocationSegmentQuery) {
   return requestClient.get<VehicleLocation[]>(Api.locationSegmentList, {
     params,
   });
