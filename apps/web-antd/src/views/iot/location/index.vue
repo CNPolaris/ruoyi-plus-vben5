@@ -4,19 +4,12 @@ import { ElAmap } from '@vuemap/vue-amap';
 import { useRouter } from 'vue-router';
 import { querySchema } from './data';
 import { message } from 'ant-design-vue';
-import { onMounted, ref, computed } from 'vue';
+import { onMounted, ref, computed, onUnmounted } from 'vue';
 import dayjs from 'dayjs';
 
-import { locationSegmentCount } from '#/api/iot/location';
-import type { LocationSegmentQuery } from '#/api/iot/location/model';
-
-// 定义坐标点类型
-interface TrackPoint {
-  timestamp: number;
-  longitude: number;
-  latitude: number;
-  speed: number;
-}
+import { locationSegmentCount, locationSegmentList } from '#/api/iot/location';
+import type { LocationSegmentQuery, VehicleLocation } from '#/api/iot/location/model';
+import { mode } from 'crypto-js';
 
 // 地图初始化
 const zoom = ref(12);
@@ -38,7 +31,7 @@ const simplePoints = ref<any[]>([]); // 处理后的点数据
 const currentLoadedSegments = ref<number[]>([]); // 已加载的段
 const loadingSegments = ref<number[]>([]); // 正在加载的段
 const isLoadingSegments = computed<boolean>(() => {
-  return loadingSegments.value.length > 0;
+  return loadSequence.value.length > 0;
 });
 // 分时加载相关
 const isLoadingAll = ref<boolean>(false); // 是否正在执行全量分时加载
@@ -50,8 +43,8 @@ const loadTimer = ref<NodeJS.Timeout | null>(null); // 加载定时器
 // 状态控制
 const isLoading = ref<boolean>(false);
 
-const startTime = ref<string>('');
-const endTime = ref<string>('');
+const startTimeRecord = ref<string>('');
+const endTimeRecord = ref<string>('');
 
 const simplifyThreshold = ref<number>(5); // 轨迹简化阈值(米)
 const currentAnimationIndex = ref<number>(0);
@@ -62,15 +55,20 @@ onMounted(async () => {
   console.log(router.currentRoute.value.query.mmsi);
   isLoading.value = false;
 });
+onUnmounted(() => {
+  cancelLoadAll();
+});
 // 弹窗
 const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
-    // await loadAllSegments();
     console.log('开始加载所有轨迹数据');
+    loadAllSegments();
+    modalApi.close();
   },
   onCancel: () => {
     console.log('取消加载轨迹数据');
-    completeLoadAll();
+    cancelLoadAll();
+    modalApi.close();
   },
 });
 // 查询表单
@@ -139,7 +137,8 @@ function adjustSegmentSize() {
  * 加载所有轨迹数据
  */
 async function loadAllSegments() {
-  if (isLoadingSegments.value || totalCount.value === 0) {
+  if (isLoadingSegments.value || totalCount.value === 0 || isLoadingAll.value) {
+    console.warn('当前正在加载或没有数据可加载');
     return;
   }
   // 计算尚未加载的数据
@@ -149,6 +148,7 @@ async function loadAllSegments() {
       unloadedPages.push(i);
     }
   }
+  console.log('未加载的轨迹段:', unloadedPages);
   if (unloadedPages.length === 0) {
     message.info('所有轨迹数据已加载');
     return;
@@ -158,7 +158,7 @@ async function loadAllSegments() {
   loadSequence.value = [...unloadedPages];
   currentLoadIndex.value = 0;
   // 开始分时加载
-  loadNextInSequence();
+  await loadNextInSequence();
 }
 async function loadNextInSequence() {
   // 如果加载已取消或完成，退出
@@ -167,6 +167,7 @@ async function loadNextInSequence() {
     currentLoadIndex.value >= loadSequence.value.length
   ) {
     completeLoadAll();
+    console.log('所有轨迹数据加载完成');
     return;
   }
   // 加载当前段
@@ -179,18 +180,55 @@ async function loadNextInSequence() {
     loadTimer.value = setTimeout(() => {
       loadNextInSequence();
     }, loadInterval.value);
+    console.log(
+      `加载第 ${currentPage} 段轨迹数据成功，当前加载索引: ${currentLoadIndex.value}`,
+    );
   } else {
     // 加载失败，停止整个序列
     completeLoadAll();
+    console.error(`加载第 ${currentPage} 段轨迹数据失败，停止加载`);
   }
 }
-function completeLoadAll() {}
+
+// 完成全量加载
+function completeLoadAll() {
+  if (loadTimer.value) {
+    clearTimeout(loadTimer.value);
+    loadTimer.value = null;
+  }
+
+  isLoadingAll.value = false;
+  loadSequence.value = [];
+  currentLoadIndex.value = 0;
+}
+// 取消全量加载
+const cancelLoadAll = (): void => {
+  if (loadTimer.value) {
+    clearTimeout(loadTimer.value);
+    loadTimer.value = null;
+  }
+
+  isLoadingAll.value = false;
+  loadSequence.value = [];
+  currentLoadIndex.value = 0;
+};
+
 /**
  * 分段加载制定段轨迹数据
  * @param page 页码
  */
 async function loadSegment(page: number): Promise<boolean> {
-  if (!startTime.value || !endTime.value || isLoadingSegments.value) {
+  if (
+    startTimeRecord.value === null ||
+    endTimeRecord.value === null ||
+    !isLoadingSegments.value
+  ) {
+    console.warn(
+      '请先设置时间段或当前正在加载其他段',
+      startTimeRecord.value,
+      endTimeRecord.value,
+      isLoadingSegments.value,
+    );
     return false;
   }
   // 标记为正在加载
@@ -204,15 +242,15 @@ async function loadSegment(page: number): Promise<boolean> {
       totalCount.value - 1,
     );
     // 分段加载
-    const segmentData = handleGetTrackData(
-      startTime.value,
-      endTime.value,
-      startIndex,
-      endIndex,
+    const segmentData: VehicleLocation[] = handleGetTrackData(
+      startTimeRecord.value,
+      endTimeRecord.value,
+      page,
+      segmentSize.value,
     );
     // 将新数据添加到原始点数据中
     rawPoints.value = [...rawPoints.value, ...segmentData].sort(
-      (a, b) => a.timestamp - b.timestamp,
+      (a, b) => a.recordTime - b.recordTime,
     );
     // 记录已经加载的段
     currentLoadedSegments.value = [...currentLoadedSegments.value, page].sort(
@@ -275,6 +313,8 @@ async function handleTrackCount(startTime: string, endTime: string) {
   await locationSegmentCount(queryParams).then((res) => {
     totalCount.value = res;
   });
+  startTimeRecord.value = startTime;
+  endTimeRecord.value = endTime;
   return totalCount.value; // 返回总点数
 }
 /**
@@ -287,10 +327,24 @@ async function handleTrackCount(startTime: string, endTime: string) {
 function handleGetTrackData(
   startTime: string,
   endTime: string,
-  startIndex: number,
-  endIndex: number,
-): TrackPoint[] {
+  segmentPage: number,
+  segmentSize: number,
+): VehicleLocation[] {
   // 模拟获取轨迹数据
+  console.log(
+    `获取轨迹数据: ${startTime} - ${endTime}, 页码: ${segmentPage}, 每页大小: ${segmentSize}`,
+  );
+  let params: LocationSegmentQuery = {
+    mmsi: Number(router.currentRoute.value.query.mmsi),
+    startTime,
+    endTime,
+    segmentPage,
+    segmentSize,
+  };
+  locationSegmentList(params).then((res) => {
+    return res;
+    // console.log(res);
+  });
   return [];
 }
 /**
@@ -298,7 +352,7 @@ function handleGetTrackData(
  * @param points 轨迹点数组
  * @param threshold 轨迹控制精度
  */
-const simplifyTrackData = (points: TrackPoint[], threshold: number): void => {
+const simplifyTrackData = (points: VehicleLocation[], threshold: number): void => {
   if (threshold <= 0 || points.length <= 2) {
     simplePoints.value = [...points];
     return;
@@ -310,7 +364,7 @@ const simplifyTrackData = (points: TrackPoint[], threshold: number): void => {
 
   // 道格拉斯-普克算法实现
   const simplify = (
-    points: TrackPoint[],
+    points: VehicleLocation[],
     start: number,
     end: number,
     epsilon: number,
@@ -344,14 +398,14 @@ const simplifyTrackData = (points: TrackPoint[], threshold: number): void => {
 
   // 计算点到线段的垂直距离
   const perpendicularDistance = (
-    point: TrackPoint,
-    start: TrackPoint,
-    end: TrackPoint,
+    point: VehicleLocation,
+    start: VehicleLocation,
+    end: VehicleLocation,
   ): number => {
-    const A = point.longitude - start.longitude;
-    const B = point.latitude - start.latitude;
-    const C = end.longitude - start.longitude;
-    const D = end.latitude - start.latitude;
+    const A = point.lng - start.lng;
+    const B = point.lat - start.lat;
+    const C = end.lng - start.lng;
+    const D = end.lat - start.lat;
 
     const dot = A * C + B * D;
     const lenSq = C * C + D * D;
@@ -362,18 +416,18 @@ const simplifyTrackData = (points: TrackPoint[], threshold: number): void => {
     let xx: number, yy: number;
 
     if (param < 0) {
-      xx = start.longitude;
-      yy = start.latitude;
+      xx = start.lng;
+      yy = start.lat;
     } else if (param > 1) {
-      xx = end.longitude;
-      yy = end.latitude;
+      xx = end.lng;
+      yy = end.lat;
     } else {
-      xx = start.longitude + param * C;
-      yy = start.latitude + param * D;
+      xx = start.lng + param * C;
+      yy = start.lat + param * D;
     }
 
-    const dx = point.longitude - xx;
-    const dy = point.latitude - yy;
+    const dx = point.lng - xx;
+    const dy = point.lat - yy;
 
     return Math.hypot(dx, dy);
   };
