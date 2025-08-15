@@ -23,6 +23,18 @@ const localRoutes: RouteRecordStringComponent[] = [
     name: 'Profile',
     path: '/profile',
   },
+  // 载具历史轨迹中心
+  {
+    name: 'VehicleLocation',
+    path: '/iot/vehicle/location',
+    component: '/iot/location/index',
+    meta: {
+      hideInTab: true,
+      hideInMenu: true,
+      affixTab: false,
+      title: 'page.vehicle.location',
+    },
+  },
 ];
 
 /**
@@ -46,8 +58,9 @@ export const localMenuList: RouteRecordStringComponent[] = [
         path: '/analytics',
         component: '/dashboard/analytics/index',
         meta: {
-          affixTab: true,
-          title: 'page.dashboard.analytics',
+          keepAlive: false,
+          affixTab: false,
+          title: '轨迹历史',
         },
       },
       {

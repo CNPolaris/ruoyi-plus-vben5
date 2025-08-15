@@ -9,6 +9,7 @@ import { useVbenForm } from '#/adapter/form';
 import { modelSelectList } from '#/api/iot/model';
 import { vehicleAdd, vehicleInfo, vehicleUpdate } from '#/api/iot/vehicle';
 import { defaultFormValueGetter, useBeforeCloseDiff } from '#/utils/popup';
+import dayjs from 'dayjs';
 
 import { drawerSchema } from './data';
 
@@ -101,6 +102,10 @@ async function handleConfirm() {
       return;
     }
     const data = cloneDeep(await formApi.getValues());
+    // 时间检查
+    // if (dayjs(data.validStartTime.isAfter(dayjs(data.validEndTime)))) {
+    //   return;
+    // }
     await (isUpdate.value ? vehicleUpdate(data) : vehicleAdd(data));
     resetInitialized();
     emit('reload');

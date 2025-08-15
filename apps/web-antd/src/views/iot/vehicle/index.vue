@@ -22,6 +22,7 @@ import {
 } from '#/api/iot/vehicle';
 import { TableSwitch } from '#/components/table';
 
+import { useRouter } from 'vue-router';
 import { columns, querySchema } from './data';
 import vehicleDrawer from './vehicle-drawer.vue';
 import vehicleDetailDrawer from './vehicle-detail-drawer.vue';
@@ -31,6 +32,8 @@ const { hasAccessByCodes, hasAccessByRoles } = useAccess();
 const isSuperAdmin = computed(() => {
   return hasAccessByRoles(['superadmin']);
 });
+
+const router = useRouter();
 
 const formOptions: VbenFormProps = {
   commonConfig: {
@@ -132,6 +135,16 @@ async function handleForceOffline(row: any) {
   await vehicleDeny(row.mmsi);
   await tableApi.query();
 }
+
+function handleToLocation(row: any) {
+  router.push({
+    path: '/iot/vehicle/location',
+    query: {
+      id: row.id,
+      mmsi: row.mmsi,
+    },
+  });
+}
 </script>
 
 <template>
@@ -174,7 +187,13 @@ async function handleForceOffline(row: any) {
       <template #action="{ row }">
         <Space v-if="row.id !== 1">
           <ghost-button
+            v-access:code="['iot:vehicle:list']"
             placement="right"
+            @click="handleToLocation(row)"
+          >
+            轨迹
+          </ghost-button>
+          <ghost-button
             v-access:code="['iot:vehicle:edit']"
             @click="handleDetail(row)"
           >

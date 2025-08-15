@@ -137,6 +137,7 @@ export const drawerSchema: FormSchemaGetter = () => [
     label: '生产时间',
     fieldName: 'productionTime',
     rules: 'required',
+    defaultValue: dayjs().startOf('day'),
   },
   {
     component: 'DatePicker',
@@ -149,6 +150,7 @@ export const drawerSchema: FormSchemaGetter = () => [
     label: '有效期开始时间',
     fieldName: 'validTimeStart',
     rules: 'required',
+    defaultValue: dayjs().startOf('day'),
   },
   {
     component: 'DatePicker',
@@ -161,6 +163,7 @@ export const drawerSchema: FormSchemaGetter = () => [
     label: '有效期结束时间',
     fieldName: 'validTimeEnd',
     rules: 'required',
+    defaultValue: dayjs().add(365, 'day').endOf('day'),
   },
   {
     component: 'RadioGroup',
