@@ -255,12 +255,6 @@ async function loadSegment(page: number): Promise<boolean> {
   loadingSegments.value = [...loadingSegments.value, page];
   isLoading.value = true;
   try {
-    // 计算当前段的起始和结束索引
-    const startIndex = (page - 1) * segmentSize.value;
-    const endIndex = Math.min(
-      startIndex + segmentSize.value - 1,
-      totalCount.value - 1,
-    );
     // 分段加载
     await handleGetTrackData(
       startTimeRecord.value,
